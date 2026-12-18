@@ -16,20 +16,23 @@ async function addMissing(win, tabs, sites) {
 async function ensurePinned() {
   const { sites, everyWindow } = await getSettings();
   if (!sites.length) return;
-  const wins = (await chrome.windows.getAll({ populate: true, windowTypes: ["normal"] }))
+  const wins = (await chrome.windows.getAll({ windowTypes: ["normal"] }))
     .filter(w => !w.incognito);
   if (!wins.length) return;
 
+  // Reading each pinned tab's URL is what the "tabs" permission is for.
+  const pinnedTabs = (await chrome.tabs.query({ pinned: true, windowType: "normal" }))
+    .filter(t => !t.incognito);
+
   if (everyWindow) {
-    for (const w of wins) await addMissing(w, w.tabs, sites);
+    for (const w of wins) await addMissing(w, pinnedTabs.filter(t => t.windowId === w.id), sites);
     return;
   }
-  const allTabs = wins.flatMap(w => w.tabs);
-  if (sites.every(s => hasSite(allTabs, s))) return;
+  if (sites.every(s => hasSite(pinnedTabs, s))) return;
   let target;
   try { target = await chrome.windows.getLastFocused({ windowTypes: ["normal"] }); } catch {}
   if (!target || target.incognito) target = wins[wins.length - 1];
-  await addMissing(target, allTabs, sites);
+  await addMissing(target, pinnedTabs, sites);
 }
 
 // Debounce so session restore has time to bring tabs back before we check.
