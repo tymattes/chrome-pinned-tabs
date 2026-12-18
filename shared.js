@@ -15,7 +15,7 @@ export async function getSettings() {
   return { sites: Array.isArray(s.sites) ? s.sites : DEFAULT_SETTINGS.sites, everyWindow: !!s.everyWindow };
 }
 
-// Accepts "linkedin.com" or "https://www.linkedin.com/feed". Returns a normalized https URL or null.
+// Accepts "linkedin.com" or "https://www.linkedin.com/feed". Adds https:// if missing. Returns a normalized http(s) URL, or null if invalid.
 export function normalizeUrl(input) {
   let text = String(input || "").trim();
   if (!text) return null;

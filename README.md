@@ -1,15 +1,47 @@
 # Keep My Pinned Tabs
 
-A Chrome extension that keeps a list of sites pinned, so they come back even after you close the window that had them. Click the toolbar icon to choose the sites.
+A Chrome extension that keeps a list of sites pinned, so they come back even after you close the window that had them.
+
+## How it works
+- When Chrome starts, or a window opens or closes, the extension checks your open windows. If any site on your list isn't pinned anywhere, it pins the missing ones in the window you're using.
+- It waits a moment after Chrome starts so session restore can bring tabs back first, which avoids duplicates.
+- Incognito windows and popup windows are ignored.
+- Closing a single pinned tab doesn't bring it back right away. It returns the next time a window opens or closes.
+
+## Settings
+Click the toolbar icon, or go to `chrome://extensions` → **Details** → **Extension options**.
+
+- **Sites:** add, remove and reorder them. Type a full link or just a domain like `linkedin.com`. The first site is pinned in the left-most position.
+- **Matching:** a tab counts if it's on the same site (`www.` optional) and under the same path. For example, `facebook.com/messages/` matches your Messenger chats but not your Facebook feed.
+- **Pin these in every window:** off by default, which keeps one set pinned in whichever window you're using. Turn it on to give every new window its own set, including windows made by dragging a tab out.
+- **Reset to defaults:** restores Gmail, Messenger, Google Calendar and LinkedIn.
+
+Settings are saved with `chrome.storage.sync`, so they follow you to any computer where you're signed in to Chrome.
+
+## Files
+| File | What it does |
+| --- | --- |
+| `manifest.json` | Extension name, version, permissions (`tabs`, `storage`) |
+| `background.js` | Watches windows and re-pins missing sites |
+| `shared.js` | Default sites, settings loading, link cleanup and matching |
+| `options.html`, `options.js` | The settings page |
+| `icons/` | Toolbar and store icons (16, 32, 48, 128 px) |
+| `STORE_LISTING.md` | Text to paste into the Chrome Web Store form |
 
 ## Try it locally
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and choose this folder.
+3. After changing code, click the reload icon on the extension's card.
 
 ## Build the Web Store zip
 ```sh
 mkdir -p dist && rm -f dist/keep-my-pinned-tabs.zip && \
 zip -qrX dist/keep-my-pinned-tabs.zip manifest.json background.js shared.js options.html options.js icons -x '.*'
 ```
+`dist/` is git-ignored.
 
-Listing and privacy text for the store form is in `STORE_LISTING.md`.
+## Publish
+1. In the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole), click **New item** and upload the zip.
+2. Fill in the **Store listing**, **Privacy practices** and **Distribution** tabs using `STORE_LISTING.md`, add a screenshot, and submit for review.
+
+**Releasing an update:** raise `version` in `manifest.json` (the store rejects a zip with the same version), rebuild the zip, then on the item's **Package** page click **Upload new package** and submit. If you add a permission, add its justification to `STORE_LISTING.md` and to the Privacy practices tab.
