@@ -18,6 +18,7 @@ Pick the sites you always want pinned. Whenever none of your open windows has on
 • Starts with Gmail, Messenger, Google Calendar and LinkedIn; change them to anything you like
 • Your list syncs across computers where you're signed in to Chrome
 • Never duplicates tabs you already have pinned, and doesn't touch incognito windows
+• Asks for access only to the sites on your list, so it can see whether each one is already pinned. Chrome shows the prompt when you save
 
 No accounts and no data collection. Your site list is saved in your own Chrome settings.
 
