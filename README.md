@@ -16,8 +16,7 @@ Click the toolbar icon, or go to `chrome://extensions` → **Details** → **Ext
 - **Sites:** add, remove and reorder them by dragging the ⠿ handle or using the arrow buttons. Type a full link or just a domain like `linkedin.com`. The first site is pinned left-most.
 - **Matching:** a tab counts if it's on the same site (`www.` optional) and under the same path. For example, `facebook.com/messages/` matches your Messenger chats but not your Facebook feed.
 - **Pin these in every window:** off by default, which keeps one set pinned in whichever window you're using. Turn it on to give every new window its own set, including windows made by dragging a tab out.
-- **Reset to defaults:** restores Gmail, Messenger, Google Calendar and LinkedIn.
-- **Site access:** when you save, Chrome asks you to let the extension see tabs on the sites in your list. That's how it tells whether a site is already pinned. Sites you don't allow are skipped, and the settings page shows an **Allow access** button for them. Settings opens on first install so you can allow the default sites. For a site at an IP address, like `http://10.0.0.5:7575/`, access covers every port on that address.
+- **Site access:** when you save, Chrome asks you to let the extension see tabs on the sites in your list. That's how it tells whether a site is already pinned. Sites you don't allow are skipped, and the settings page shows an **Allow access** button for them. The list starts empty, and settings opens on first install so you can add your sites. For a site at an IP address, like `http://10.0.0.5:7575/`, access covers every port on that address.
 
 ## Privacy
 - The only permission granted at install is `storage`. Access to a site is requested only when you add it, and given back when you remove it.
@@ -29,7 +28,7 @@ Click the toolbar icon, or go to `chrome://extensions` → **Details** → **Ext
 | --- | --- |
 | `manifest.json` | Name, version and permissions (`storage`, plus optional per-site host access) |
 | `background.js` | Watches windows and re-pins missing sites |
-| `shared.js` | Default sites, settings loading, link cleanup, matching and site-access patterns |
+| `shared.js` | Settings loading, link cleanup, matching and site-access patterns |
 | `options.html`, `options.js` | The settings page ([Dracula](https://draculatheme.com) colors) |
 | `icons/` | Toolbar and store icons (16, 32, 48, 128 px) |
 | `STORE_LISTING.md` | Text for the Chrome Web Store form |

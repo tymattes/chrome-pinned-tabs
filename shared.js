@@ -1,10 +1,6 @@
 export const DEFAULT_SETTINGS = {
-  sites: [
-    "https://mail.google.com/",
-    "https://www.facebook.com/messages/",
-    "https://calendar.google.com/",
-    "https://www.linkedin.com/",
-  ],
+  // Empty on purpose: people pick their own sites, and the extension asks for access only to those.
+  sites: [],
   // false = keep one set pinned in whichever window you're using.
   // true  = put the set in every new window (including windows made by dragging a tab out).
   everyWindow: false,

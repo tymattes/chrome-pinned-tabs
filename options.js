@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, getSettings, hasAccess, normalizeUrl, originsForSites } from "./shared.js";
+import { getSettings, hasAccess, normalizeUrl, originsForSites } from "./shared.js";
 
 const list = document.getElementById("list");
 const everyWindow = document.getElementById("everyWindow");
@@ -51,6 +51,7 @@ function render({ sites, everyWindow: ew }) {
   list.replaceChildren();
   sites.forEach(s => addRow(s));
   everyWindow.checked = ew;
+  document.getElementById("empty").hidden = sites.length > 0;
   refreshAccess();
 }
 
@@ -125,6 +126,8 @@ document.getElementById("save").addEventListener("click", async () => {
   await saveSettings({ sites, everyWindow: everyWindow.checked }, "Saved.");
 });
 
-document.getElementById("reset").addEventListener("click", () => saveSettings(DEFAULT_SETTINGS, "Back to the defaults."));
-
-getSettings().then(render);
+getSettings().then(settings => {
+  render(settings);
+  // First visit: start with an empty box ready to type in.
+  if (!settings.sites.length) addRow().focus();
+});
