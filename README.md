@@ -11,17 +11,18 @@ A Chrome extension that keeps a list of sites pinned, so they come back even aft
 ## Settings
 Click the toolbar icon, or go to `chrome://extensions` → **Details** → **Extension options**.
 
-- **Sites:** add, remove and reorder them. Type a full link or just a domain like `linkedin.com`. The first site is pinned in the left-most position.
+- **Sites:** add, remove and reorder them (drag the ⠿ handle, or use the arrow buttons). Type a full link or just a domain like `linkedin.com`. The first site is pinned in the left-most position.
 - **Matching:** a tab counts if it's on the same site (`www.` optional) and under the same path. For example, `facebook.com/messages/` matches your Messenger chats but not your Facebook feed.
 - **Pin these in every window:** off by default, which keeps one set pinned in whichever window you're using. Turn it on to give every new window its own set, including windows made by dragging a tab out.
 - **Reset to defaults:** restores Gmail, Messenger, Google Calendar and LinkedIn.
+- **Site access:** when you save, Chrome asks you to let the extension see tabs on the sites in your list. That's how it tells whether a site is already pinned. Sites you don't allow aren't re-pinned, and the settings page shows an **Allow access** button for them. The settings page opens on first install so you can allow the default sites.
 
 Settings are saved with `chrome.storage.sync`, so they follow you to any computer where you're signed in to Chrome.
 
 ## Files
 | File | What it does |
 | --- | --- |
-| `manifest.json` | Extension name, version, permissions (`tabs`, `storage`) |
+| `manifest.json` | Extension name, version, permissions (`storage`, plus optional per-site host access) |
 | `background.js` | Watches windows and re-pins missing sites |
 | `shared.js` | Default sites, settings loading, link cleanup and matching |
 | `options.html`, `options.js` | The settings page |

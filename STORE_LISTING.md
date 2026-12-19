@@ -33,8 +33,8 @@ No accounts and no data collection. Your site list is saved in your own Chrome s
 **Single purpose:**
 Keeps a user-chosen list of websites open as pinned tabs.
 
-**Permission justification, `tabs`:**
-Used by chrome.tabs.query({ pinned: true }) in background.js to read the url and pendingUrl of the user's pinned tabs. Chrome only exposes those fields with the "tabs" permission. The extension compares them to the user's chosen sites so it re-opens only the sites that are missing and never duplicates a tab that is already pinned. URLs are compared locally and are never stored or sent anywhere.
+**Host permission justification (optional host permissions, `*://*/*`):**
+Nothing is granted at install. When the user saves a site in the settings page, the extension asks Chrome for access to that one site only (for example `*://linkedin.com/*` and `*://www.linkedin.com/*`). That access lets it read the URL of the user's pinned tabs on that site, so it can tell whether the site is already pinned and re-open only the missing ones without duplicating tabs. Access to sites removed from the list is given back. The extension never injects scripts or reads page content. URLs are compared locally and are never stored or sent anywhere.
 
 **Permission justification, `storage`:**
 Saves the user's list of sites and their "pin in every window" choice in Chrome's own synced settings. Nothing is sent to any server.

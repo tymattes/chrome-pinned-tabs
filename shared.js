@@ -39,3 +39,18 @@ export function tabMatchesSite(tabUrl, siteUrl) {
     return base === "" || t.pathname === base || t.pathname.startsWith(base + "/");
   } catch { return false; }
 }
+
+// Access to a site's pages lets Chrome show the extension the URLs of tabs on that site,
+// which is all it needs to tell whether the site is already pinned. www. is optional, so ask for both.
+// IP addresses (like 10.0.0.5 or [::1]) get no www. variant: Chrome rejects "www.10.0.0.5" as invalid.
+// Patterns without a port match every port, so http://10.0.0.5:7575/ is covered.
+export function originsFor(siteUrl) {
+  const h = bareHost(new URL(siteUrl).hostname);
+  const isIp = h.startsWith("[") || /^\d+$/.test(h.split(".").pop());
+  return isIp ? [`*://${h}/*`] : [`*://${h}/*`, `*://www.${h}/*`];
+}
+
+export const originsForSites = sites => [...new Set(sites.flatMap(originsFor))];
+
+export const hasAccess = site =>
+  chrome.permissions.contains({ origins: originsFor(site) }).catch(err => { console.error("Access check failed for", site, err); return false; });

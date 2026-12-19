@@ -1,4 +1,4 @@
-import { getSettings, tabMatchesSite } from "./shared.js";
+import { getSettings, hasAccess, tabMatchesSite } from "./shared.js";
 
 const urlOf = t => t.pendingUrl || t.url || "";
 const hasSite = (tabs, site) => tabs.some(t => t.pinned && tabMatchesSite(urlOf(t), site));
@@ -14,13 +14,17 @@ async function addMissing(win, tabs, sites) {
 }
 
 async function ensurePinned() {
-  const { sites, everyWindow } = await getSettings();
+  const settings = await getSettings();
+  // Without access to a site we can't see whether it's already pinned, so leave it alone rather than duplicate it.
+  const sites = [];
+  for (const s of settings.sites) if (await hasAccess(s)) sites.push(s);
   if (!sites.length) return;
+  const { everyWindow } = settings;
   const wins = (await chrome.windows.getAll({ windowTypes: ["normal"] }))
     .filter(w => !w.incognito);
   if (!wins.length) return;
 
-  // Reading each pinned tab's URL is what the "tabs" permission is for.
+  // Chrome includes url/pendingUrl only for tabs on sites the user gave us access to.
   const pinnedTabs = (await chrome.tabs.query({ pinned: true, windowType: "normal" }))
     .filter(t => !t.incognito);
 
@@ -43,7 +47,12 @@ function schedule(delay = 1500) {
 }
 
 chrome.runtime.onStartup.addListener(() => schedule(3000));
-chrome.runtime.onInstalled.addListener(() => schedule(500));
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  // Open settings on first install so the user can allow access to their sites.
+  if (reason === "install") chrome.runtime.openOptionsPage();
+  schedule(500);
+});
+chrome.permissions.onAdded.addListener(() => schedule(300));
 chrome.windows.onCreated.addListener(() => schedule());
 chrome.windows.onRemoved.addListener(() => schedule());
 chrome.storage.onChanged.addListener((_, area) => { if (area === "sync") schedule(300); });
