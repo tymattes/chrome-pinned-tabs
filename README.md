@@ -14,7 +14,7 @@ A Chrome extension that keeps a list of sites pinned, so they come back even aft
 Click the toolbar icon, or go to `chrome://extensions` → **Details** → **Extension options**.
 
 - **Sites:** add, remove and reorder them by dragging the ⠿ handle or using the arrow buttons. Type a full link or just a domain like `linkedin.com`. The first site is pinned left-most.
-- **Matching:** a tab counts if it's on the same site (`www.` optional) and under the same path. For example, `facebook.com/messages/` matches your Messenger chats but not your Facebook feed.
+- **Matching:** a tab counts if it's on the same site (`www.` optional) and under the same path. For example, `facebook.com/messages/` matches your Messenger chats but not your Facebook feed. Tabs the extension opened itself always count, even if the site redirected them somewhere else. When you save, settings warns about any site that redirects (like `gmail.com` → `mail.google.com`) and offers the address it lands on, because after a Chrome restart only the address can identify the tab.
 - **Pin these in every window:** off by default, which keeps one set pinned in whichever window you're using. Turn it on to give every new window its own set, including windows made by dragging a tab out.
 - **Site access:** when you save, Chrome asks you to let the extension see tabs on the sites in your list. That's how it tells whether a site is already pinned. Sites you don't allow are skipped, and the settings page shows an **Allow access** button for them. The list starts empty, and settings opens on first install so you can add your sites. For a site at an IP address, like `http://10.0.0.5:7575/`, access covers every port on that address.
 

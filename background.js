@@ -1,13 +1,19 @@
 import { getSettings, hasAccess, tabMatchesSite } from "./shared.js";
 
 const urlOf = t => t.pendingUrl || t.url || "";
-const hasSite = (tabs, site) => tabs.some(t => t.pinned && tabMatchesSite(urlOf(t), site));
+
+// Tabs this extension opened, by tab ID → site. A site that redirects (gmail.com → mail.google.com)
+// never matches its saved URL, so without this it would be re-opened on every window change.
+// Kept in session storage: it survives the service worker stopping, and tab IDs don't outlive Chrome anyway.
+let opened = {};
+const hasSite = (tabs, site) => tabs.some(t => t.pinned && (opened[t.id] === site || tabMatchesSite(urlOf(t), site)));
 
 async function addMissing(win, tabs, sites) {
   let index = 0;
   for (const site of sites) {
     if (!hasSite(tabs, site)) {
-      await chrome.tabs.create({ windowId: win.id, url: site, pinned: true, active: false, index });
+      const tab = await chrome.tabs.create({ windowId: win.id, url: site, pinned: true, active: false, index });
+      opened[tab.id] = site;
     }
     index++;
   }
@@ -28,6 +34,15 @@ async function ensurePinned() {
   const pinnedTabs = (await chrome.tabs.query({ pinned: true, windowType: "normal" }))
     .filter(t => !t.incognito);
 
+  // Forget tabs that were closed or unpinned.
+  const { opened: saved = {} } = await chrome.storage.session.get("opened");
+  const live = new Set(pinnedTabs.map(t => String(t.id)));
+  opened = Object.fromEntries(Object.entries(saved).filter(([id]) => live.has(id)));
+  try { await run(everyWindow, wins, pinnedTabs, sites); }
+  finally { await chrome.storage.session.set({ opened }); }
+}
+
+async function run(everyWindow, wins, pinnedTabs, sites) {
   if (everyWindow) {
     for (const w of wins) await addMissing(w, pinnedTabs.filter(t => t.windowId === w.id), sites);
     return;
@@ -39,11 +54,12 @@ async function ensurePinned() {
   await addMissing(target, pinnedTabs, sites);
 }
 
-// Debounce so session restore has time to bring tabs back before we check.
-let timer;
+// Debounce so session restore has time to bring tabs back before we check,
+// and never run two checks at once (they could both open the same site).
+let timer, running = Promise.resolve();
 function schedule(delay = 1500) {
   clearTimeout(timer);
-  timer = setTimeout(() => ensurePinned().catch(console.error), delay);
+  timer = setTimeout(() => { running = running.then(ensurePinned).catch(console.error); }, delay);
 }
 
 chrome.runtime.onStartup.addListener(() => schedule(3000));

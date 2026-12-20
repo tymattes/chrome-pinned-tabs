@@ -1,10 +1,11 @@
-import { getSettings, hasAccess, normalizeUrl, originsForSites } from "./shared.js";
+import { getSettings, hasAccess, normalizeUrl, originsForSites, tabMatchesSite } from "./shared.js";
 
 const list = document.getElementById("list");
 const everyWindow = document.getElementById("everyWindow");
 const status = document.getElementById("status");
 const access = document.getElementById("access");
 const accessText = document.getElementById("accessText");
+const warn = document.getElementById("warn");
 let savedSites = [];
 
 function setStatus(text, isError = false) {
@@ -87,6 +88,49 @@ async function saveSettings(settings, doneText) {
   await dropUnusedAccess(settings.sites);
   render(settings);
   setStatus(allowed ? doneText : "Saved, but without access some sites won't be re-pinned. Use Allow access above to fix that.", !allowed);
+  await checkRedirects(settings.sites);
+}
+
+const short = u => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+// Where a site really lands: null if it stays on the site (or can't be reached),
+// the final URL if we can see it, or "elsewhere" if it redirects to a site we have no access to.
+async function landing(site) {
+  const opts = { credentials: "include", signal: AbortSignal.timeout(5000) };
+  try {
+    const r = await fetch(site, opts);
+    return tabMatchesSite(r.url, site) ? null : r.url;
+  } catch {
+    try {
+      const r = await fetch(site, { ...opts, redirect: "manual" });
+      return r.type === "opaqueredirect" ? "elsewhere" : null;
+    } catch { return null; }
+  }
+}
+
+// A site that redirects never matches its saved address, so after a Chrome restart the extension
+// can't recognize its tab and opens another. Point that out and offer the address it lands on.
+async function checkRedirects(sites) {
+  warn.replaceChildren();
+  const results = await Promise.all(sites.map(async s => [s, (await hasAccess(s)) ? await landing(s) : null]));
+  for (const [site, to] of results) {
+    if (!to) continue;
+    const li = document.createElement("li");
+    if (to === "elsewhere") {
+      li.textContent = `${short(site)} sends you to a different site. Open it in a tab and enter the address you end up on, so the extension can recognize the tab after Chrome restarts.`;
+    } else {
+      const u = new URL(to);
+      const better = u.hostname === new URL(site).hostname ? u.origin + u.pathname : u.origin + "/";
+      const use = Object.assign(document.createElement("button"), { textContent: `Use ${short(better)}` });
+      use.addEventListener("click", () => {
+        const input = [...list.querySelectorAll("input[type=text]")].find(i => i.value === site);
+        if (input) input.value = better;
+        document.getElementById("save").click();
+      });
+      li.append(`${short(site)} sends you to ${short(better)}, so the extension may not recognize its tab after Chrome restarts.`, use);
+    }
+    warn.append(li);
+  }
 }
 
 document.getElementById("grant").addEventListener("click", async () => {

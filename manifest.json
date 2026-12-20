@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Keep My Pinned Tabs",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Choose the sites you always want pinned, and they come back even after you close the window that had them.",
   "permissions": [
     "storage"
