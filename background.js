@@ -59,7 +59,14 @@ async function run(everyWindow, wins, pinnedTabs, sites) {
 let timer, running = Promise.resolve();
 function schedule(delay = 1500) {
   clearTimeout(timer);
-  timer = setTimeout(() => { running = running.then(ensurePinned).catch(console.error); }, delay);
+  timer = setTimeout(() => { running = running.then(ensurePinned).catch(onError); }, delay);
+}
+
+// Chrome locks the tab strip while the user drags a tab, and dragging one out into a new window
+// is itself what triggers a check. Try again until they let go.
+function onError(err) {
+  if (/tabs cannot be edited right now/i.test(err?.message)) schedule(1000);
+  else console.error(err);
 }
 
 chrome.runtime.onStartup.addListener(() => schedule(3000));
